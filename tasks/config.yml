@@ -1,0 +1,40 @@
+- name: "HTH | Borgmatic | Set config file destination"
+  ansible.builtin.set_fact:
+    hth_borgmatic_config_destination: "{{ config.dest | default(hth_borgmatic_default_config_path) + '/' + config.name + '.yml' }}"
+
+- name: "HTH | Borgmatic | Ensure config file destination"
+  ansible.builtin.file:
+    path: "{{ hth_borgmatic_config_destination | dirname }}"
+    state: directory
+
+- name: "HTH | Borgmatic | Copy config file"
+  ansible.builtin.copy:
+    src: "{{ config.src }}"
+    dest: "{{ hth_borgmatic_config_destination }}"
+    owner: "{{ config.owner | default('root') }}"
+    group: "{{ config.group | default('root') }}"
+    mode: "{{ config.mode | default('0644') }}"
+  when:
+    - config.vars is undefined
+    - config.remove is undefined or not config.remove
+
+- name: "HTH | Borgmatic | Template config file"
+  ansible.builtin.template:
+    src: "{{ config.src }}"
+    dest: "{{ hth_borgmatic_config_destination }}"
+    owner: "{{ config.owner | default('root') }}"
+    group: "{{ config.group | default('root') }}"
+    mode: "{{ config.mode | default('0644') }}"
+  vars:
+    fields: "{{ config.vars }}"
+  when:
+    - config.vars is defined
+    - config.remove is undefined or not config.remove
+
+- name: "HTH | Borgmatic | Remove config file"
+  ansible.builtin.file:
+    path: "{{ hth_borgmatic_config_destination }}"
+    state: absent
+  when:
+    - config.remove is defined
+    - config.remove

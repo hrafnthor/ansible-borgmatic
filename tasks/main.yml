@@ -1,0 +1,26 @@
+- name: "HTH | Borgmatic | Validate input variable"
+  ansible.utils.validate:
+    data: "{{ borgmatic }}"
+    criteria: "{{ lookup('file', 'assertions/borgmatic-criteria.json') | from_json }}"
+    engine: ansible.utils.jsonschema
+  when:
+    - borgmatic is defined
+
+- name: "HTH | Borgmatic | Manage installation via pipx"
+  community.general.pipx:
+    name: "{{ hth_borgmatic_default_package_name + ('==' + borgmatic.version if (borgmatic.version is defined) else '') }}"
+    executable: "{{ borgmatic.pipx_path | default(omit) }}"
+    state: "{{ 'absent' if (borgmatic.remove is defined and borgmatic.remove) else 'present' if (borgmatic.version is defined) else 'latest' }}"
+    force: "{{ borgmatic.force | default(omit) }}"
+    global: true
+  when:
+    - borgmatic is defined
+
+- name: "HTH | Borgmatic | Manage configurations"
+  ansible.builtin.include_tasks: config.yml
+  loop: "{{ borgmatic.config }}"
+  loop_control:
+    loop_var: "config"
+  when:
+    - borgmatic is defined
+    - borgmatic.config is defined
