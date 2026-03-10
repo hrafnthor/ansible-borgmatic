@@ -1,0 +1,110 @@
+{
+    "title": "borgmatic",
+    "description": "schema for borgmatic configuration",
+    "type": "object",
+    "properties":
+    {
+        "remove":
+        {
+            "type": "boolean"
+        },
+        "force":
+        {
+            "description": "Indicates if requested version should be forcefully installed, potentially downgrading.",
+            "type": "boolean"
+        },
+        "pipx_path":
+        {
+            "description": "The path to the pipx executable. This is not needed if pipx can be run as a module via 'python3 -m pipx'.",
+            "$ref": "#/definitions/non-empty-string"
+        },
+        "version":
+        {
+            "description": "The version to install. If omitted then the latest version will be installed.",
+            "$ref": "#/definitions/non-empty-string"
+        },
+        "config":
+        {
+            "type": "array",
+            "items":
+            {
+                "type": "object",
+                "properties":
+                {
+                    "src":
+                    {
+                        "description": "The source file to either copy or template.",
+                        "$ref": "#/definitions/non-empty-string"
+                    },
+                    "dest":
+                    {
+                        "description": "The destination path to where the file from 'src' should go. If omitted, then the default config path will be used and field 'name' is required.",
+                        "$ref": "#/definitions/non-empty-string"
+                    },
+                    "name":
+                    {
+                        "description": "The name of the config file, if field 'dest' is omitted.",
+                        "$ref": "#/definitions/non-empty-string"
+                    },
+                    "vars":
+                    {
+                        "description": "The optional templating variables to use if 'src' points to a template.",
+                        "type": "object"
+                    },
+                    "owner":
+                    {
+                        "description": "The user name that should be set as the owner of the config. By default this is 'root'.",
+                        "$ref": "#/definitions/non-empty-string"
+                    },
+                    "group":
+                    {
+                        "description": "The group name that should be set as the owner of the config. By default this is 'root'.",
+                        "$ref": "#/definitions/non-empty-string"
+                    },
+                    "mode":
+                    {
+                        "description": "The file permissions that the config should have. By default this will be '0600'.",
+                        "$ref": "#/definitions/non-empty-string"
+                    },
+                    "remove":
+                    {
+                        "description": "Indicates if the config, either present at 'dest' or in default location with 'name', should be removed.",
+                        "type": "boolean"
+                    }
+                },
+                "oneOf":
+                [
+                    {
+                        "required":
+                        [
+                            "name"
+                        ]
+                    },
+                    {
+                        "required":
+                        [
+                            "dest"
+                        ]
+                    }
+                ]
+            }
+        }
+    },
+    "definitions":
+    {
+        "non-empty-string":
+        {
+            "type": "string",
+            "minLength": 1
+        },
+        "non-empty-string-array":
+        {
+            "type": "array",
+            "minItems": 1,
+            "items":
+            {
+                "$ref": "#/definitions/non-empty-string"
+            }
+        }
+    }
+}

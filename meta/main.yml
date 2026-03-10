@@ -1,0 +1,21 @@
+galaxy_info:
+  author: Hrafn Thorvaldsson
+  description: An Ansible role for installing and managing Borgmatic
+  company: hth
+
+  license: Apache2
+
+  role_name: ansible_borgmatic
+  namespace: ansible_borgmatic
+
+  min_ansible_version: 2.15
+
+  platforms:
+    - name: Ubuntu
+
+  galaxy_tags:
+    - borg
+    - borgmatic
+    - backup
+
+dependencies: []

@@ -1,0 +1,5 @@
+# Default name of the borgmatic package
+hth_borgmatic_default_package_name: "borgmatic"
+
+# Default location where borgmatic configs are stored.
+hth_borgmatic_default_config_path: "/etc/borgmatic.d"
